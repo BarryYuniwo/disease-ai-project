@@ -3,24 +3,34 @@ from pydantic import BaseModel
 import joblib
 import numpy as np
 import pandas as pd
+import os  # Added to handle absolute file paths safely
 
 app = FastAPI()
 
 # ==============================
-# LOAD DATA
+# LOAD DATA (FIXED FOR RENDER PATHS)
 # ==============================
 
-# Load datasets
-desc_df = pd.read_csv("datasets/symptom_description.csv")
-prec_df = pd.read_csv("datasets/symptom_precaution.csv")
+# Get the absolute path of the directory containing app.py
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+# Build absolute paths to your data files
+desc_path = os.path.join(BASE_DIR, "datasets", "symptom_description.csv")
+prec_path = os.path.join(BASE_DIR, "datasets", "symptom_precaution.csv")
+model_path = os.path.join(BASE_DIR, "model", "symptom_model.pkl")
+columns_path = os.path.join(BASE_DIR, "model", "symptom_columns.pkl")
+
+# Load datasets using absolute paths
+desc_df = pd.read_csv(desc_path)
+prec_df = pd.read_csv(prec_path)
 
 # Normalize disease names in CSVs
 desc_df["Disease"] = desc_df["Disease"].str.strip().str.lower()
 prec_df["Disease"] = prec_df["Disease"].str.strip().str.lower()
 
-# Load model and columns
-model = joblib.load("model/symptom_model.pkl")
-columns = list(joblib.load("model/symptom_columns.pkl"))
+# Load model and columns using absolute paths
+model = joblib.load(model_path)
+columns = list(joblib.load(columns_path))
 
 # ==============================
 # NORMALIZATION FUNCTION
