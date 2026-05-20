@@ -1,0 +1,116 @@
+from google.colab import files
+uploaded = files.upload()
+import pandas as pd
+df = pd.read_csv('dataset.csv')
+df.head()
+print (df.shape)
+print (df.columns)
+
+df["Disease"].value_counts().head(10)
+import pandas as pd
+
+df = pd.read_csv("dataset.csv")
+
+df = df.applymap(lambda x: str(x).strip().lower())
+
+df.head()
+symptoms = set()
+
+for col in df.columns[1:]:
+    symptoms.update(df[col].dropna().astype(str).str.strip().str.lower().unique())
+
+symptoms.discard("")
+symptoms = sorted(symptoms)
+
+len(symptoms)
+X = pd.DataFrame(0, index=df.index, columns=symptoms)
+
+for i, row in df.iterrows():
+    for col in df.columns[1:]:
+        symptom = row[col]
+        if symptom != "":
+            X.at[i, symptom] = 1
+
+y = df["Disease"]
+
+X.head()
+from sklearn.model_selection import train_test_split
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y,
+    test_size=0.2,
+    random_state=42
+)
+
+print("Train size:", X_train.shape)
+print("Test size:", X_test.shape)
+from sklearn.ensemble import RandomForestClassifier
+
+model = RandomForestClassifier(
+    n_estimators=200,
+    random_state=42
+)
+
+model.fit(X_train, y_train)
+
+print("Model training complete")
+
+from sklearn.metrics import accuracy_score, classification_report
+
+preds = model.predict(X_test)
+
+acc = accuracy_score(y_test, preds)
+
+print("Accuracy:", acc)
+print("\nReport:\n")
+print(classification_report(y_test, preds))
+import joblib
+
+joblib.dump(model, "symptom_model.pkl")
+joblib.dump(list(X.columns), "symptom_columns.pkl")
+
+print("Saved successfully")
+from google.colab import files
+
+files.download("symptom_model.pkl")
+files.download("symptom_columns.pkl")
+
+import joblib
+
+model = joblib.load("symptom_model.pkl")
+symptom_columns = joblib.load("symptom_columns.pkl")
+
+print(len(symptom_columns))
+
+def predict_disease(user_symptoms):
+
+    user_symptoms = [s.strip().lower() for s in user_symptoms]
+
+    input_data = pd.DataFrame(0, index=[0], columns=symptom_columns)
+
+    for s in user_symptoms:
+        if s in input_data.columns:
+            input_data.at[0, s] = 1
+
+    return model.predict(input_data)[0]
+
+    predict_disease([
+    "itching",
+    "skin_rash",
+    "nodal_skin_eruptions"
+])
+import pandas as pd
+
+df = pd.read_csv("dataset.csv")
+df = df.fillna("")
+
+symptom_map = {}
+
+for col in df.columns[1:]:
+    for val in df[col].unique():
+        if val != "":
+            symptom_map[val.lower().strip()] = val.lower().strip().replace(" ", "_")
+
+
+
+
